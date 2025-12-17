@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environment
+venv/
+.venv/
+env/
+
+# Distribution / Packaging
+dist/
+build/
+*.spec
+!tubeDownloader.spec
+
+# Installer
+Output/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+
+# Logs
+*.log
+
+# FFmpeg (local binaries downloaded by script)
+# We might want to include bin/ in the repo if we want it to be plug-and-play after checkout, 
+# but usually binaries are not committed. 
+# However, for this specific user request "upload to github to make release", 
+# they might want the source code repo to be clean.
+# I will ignore the bin folder and instructions say to run the setup script.
+bin/
+ffmpeg.zip
