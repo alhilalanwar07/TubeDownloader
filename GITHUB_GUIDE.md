@@ -17,7 +17,7 @@ Panduan ini akan membantu Anda mengupload source code ke GitHub dan merilis file
     Jalankan perintah berikut satu per satu:
     ```bash
     git add .
-    git commit -m "Initial commit: TubeDownloader v1.0"
+    git commit -m "Update: Optimized executable size and added auto-downloader for FFmpeg"
     ```
 
 ## Bagian 2: Membuat Repository di GitHub
@@ -50,22 +50,25 @@ Ini adalah langkah agar orang lain bisa mendownload aplikasi Anda tanpa harus in
 1.  Pastikan Anda sudah membuild aplikasi menjadi `.exe` (sudah kita lakukan, file ada di folder `dist/TubeDownloader.exe`).
 2.  Buka halaman repository Anda di GitHub.
 3.  Di sidebar kanan, cari bagian **Releases** dan klik **Create a new release**.
-4.  **Choose a tag**: Ketik `v1.0.0` lalu klik "Create new tag".
-5.  **Release title**: Isi dengan `TubeDownloader v1.0`.
+4.  **Choose a tag**: Ketik `v1.1.0` lalu klik "Create new tag".
+5.  **Release title**: Isi dengan `TubeDownloader v1.1 - Lite Version`.
 6.  **Describe this release**: Tulis catatan rilis, contohnya:
     ```markdown
-    Rilis pertama TubeDownloader.
+    Rilis v1.1 (Optimized Size)
     
     Fitur:
-    - Download Video & Audio YouTube
-    - Support 1080p, 720p, 360p
-    - Auto Convert MP4/MP3/WEBM
-    - Portable (sudah termasuk FFmpeg)
+    - Ukuran file jauh lebih kecil (~43MB)
+    - Auto-download komponen FFmpeg saat pertama kali dijalankan
+    - Perbaikan bug dan peningkatan stabilitas
+    
+    Cara Install:
+    1. Download TubeDownloader.exe
+    2. Jalankan aplikasi
+    3. Jika diminta, klik Yes untuk mendownload komponen tambahan (FFmpeg)
     ```
 7.  **Attach binaries**:
     *   Klik kotak "Attach binaries by dropping them here or selecting them".
     *   Upload file `dist/TubeDownloader.exe`.
-    *   (Opsional) Jika Anda membuat Installer (`setup_script.iss`), upload juga file installer-nya.
 8.  Klik **Publish release**.
 
 Selesai! Sekarang orang lain bisa mendownload aplikasi Anda melalui link Release tersebut.

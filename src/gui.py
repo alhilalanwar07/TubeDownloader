@@ -4,14 +4,49 @@ from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLineEdit, QPushButton, QLabel, QComboBox, QProgressBar,
     QTabWidget, QListWidget, QMessageBox, QFileDialog, QGroupBox,
-    QFormLayout
+    QFormLayout, QDialog
 )
 from PyQt6.QtCore import Qt, QThread, pyqtSignal, pyqtSlot
 from PyQt6.QtGui import QIcon, QPixmap, QAction
 import requests
 
-from src.core import DownloadWorker, get_video_info
+from src.core import DownloadWorker, get_video_info, get_ffmpeg_location
 from src.utils import validate_youtube_url, get_default_download_path
+from src.ffmpeg_installer import FFmpegInstallerThread
+
+class FFmpegInstallDialog(QDialog):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Setting up FFmpeg")
+        self.setFixedSize(400, 150)
+        self.setWindowModality(Qt.WindowModality.ApplicationModal)
+        self.setWindowFlags(Qt.WindowType.Dialog | Qt.WindowType.CustomizeWindowHint | Qt.WindowType.WindowTitleHint)
+        
+        layout = QVBoxLayout(self)
+        
+        layout.addWidget(QLabel("Downloading additional components (FFmpeg)...\nThis is required for the application to work correctly."))
+        
+        self.progress_bar = QProgressBar()
+        layout.addWidget(self.progress_bar)
+        
+        self.status_label = QLabel("Initializing...")
+        layout.addWidget(self.status_label)
+        
+        self.thread = FFmpegInstallerThread()
+        self.thread.progress_signal.connect(self.update_progress)
+        self.thread.finished_signal.connect(self.on_finished)
+        self.thread.start()
+
+    def update_progress(self, percent, message):
+        self.progress_bar.setValue(percent)
+        self.status_label.setText(message)
+
+    def on_finished(self, success, message):
+        if success:
+            self.accept()
+        else:
+            QMessageBox.critical(self, "Setup Failed", f"Failed to setup FFmpeg: {message}")
+            self.reject()
 
 class DownloadThread(QThread):
     progress_signal = pyqtSignal(float, str, str) # percent, speed, eta
@@ -73,6 +108,27 @@ class MainWindow(QMainWindow):
         self.active_threads = []
 
         self.init_ui()
+        
+        # Check for FFmpeg after UI is initialized
+        self.check_ffmpeg()
+
+    def check_ffmpeg(self):
+        if not get_ffmpeg_location():
+            reply = QMessageBox.question(
+                self, 
+                "Missing Component", 
+                "FFmpeg is missing. It is required for high quality downloads.\nDo you want to download it now? (~30MB)",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+            )
+            
+            if reply == QMessageBox.StandardButton.Yes:
+                dialog = FFmpegInstallDialog(self)
+                if dialog.exec() == QDialog.DialogCode.Accepted:
+                    QMessageBox.information(self, "Success", "FFmpeg setup complete!")
+                else:
+                    QMessageBox.warning(self, "Warning", "FFmpeg setup failed or was cancelled. Some features may not work.")
+            else:
+                QMessageBox.warning(self, "Warning", "You chose not to install FFmpeg. Video quality and format conversion may be limited.")
 
     def init_ui(self):
         # Menu Bar

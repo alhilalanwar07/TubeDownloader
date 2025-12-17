@@ -6,20 +6,26 @@ import threading
 def get_ffmpeg_location():
     """
     Locate FFmpeg binary.
-    Returns the directory containing ffmpeg.exe if found, else None.
+    Prioritizes local 'bin' folder next to the executable/script.
     """
-    # Check if running in PyInstaller bundle
     if getattr(sys, 'frozen', False):
-        base_path = sys._MEIPASS
+        # Running as compiled exe
+        base_path = os.path.dirname(sys.executable)
     else:
-        # Dev mode: core.py is in src/, so go up one level to project root
+        # Running from source (src/core.py is in src/)
         base_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     
+    # Check explicitly in bin folder
     bin_path = os.path.join(base_path, 'bin')
     ffmpeg_exe = os.path.join(bin_path, 'ffmpeg.exe')
     
     if os.path.exists(ffmpeg_exe):
         return bin_path
+        
+    # Also check base path directly (optional)
+    if os.path.exists(os.path.join(base_path, 'ffmpeg.exe')):
+        return base_path
+        
     return None
 
 class DownloadWorker:
